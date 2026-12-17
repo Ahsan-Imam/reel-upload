@@ -39,9 +39,10 @@ for (const name of files) {
 	let publishing = false;
 	try {
 		await save(file, { ...reel, status: "posting", error: undefined });
-		const link = await fetch(`https://github.com/${repo}/releases/download/${reel.id}/${reel.id}.mp4`, { method: "HEAD", signal: AbortSignal.timeout(60_000) });
+		const file = reel.file || `${reel.id}.mp4`; // a .jpg file is posted as a photo, not a reel
+		const link = await fetch(`https://github.com/${repo}/releases/download/${reel.id}/${file}`, { method: "HEAD", signal: AbortSignal.timeout(60_000) });
 		if (!link.ok) throw new Error(`The video link does not open (${link.status}).`);
-		const { id: box } = await graph(`${ig}/media`, { media_type: "REELS", video_url: link.url, caption: reel.caption, is_ai_generated: true });
+		const { id: box } = await graph(`${ig}/media`, file.endsWith(".jpg") ? { image_url: link.url, caption: reel.caption } : { media_type: "REELS", video_url: link.url, caption: reel.caption, is_ai_generated: true });
 		for (let n = 0; ; n++) {
 			const { status_code: state } = await graph(`${box}?fields=status_code`);
 			if (state === "FINISHED") break;
