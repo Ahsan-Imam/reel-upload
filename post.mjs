@@ -66,7 +66,13 @@ for (const name of files) {
 		console.log(`${reel.id}: ${publishing ? "unsure" : "not posted"} - ${error}`);
 	}
 	try {
-		if (["posted", "failed"].includes(JSON.parse(readFileSync(file, "utf8")).status)) run("gh", "release", "delete", reel.id, "-R", repo, "--yes", "--cleanup-tag"); // no video stays public longer than needed
+		if (["posted", "failed"].includes(JSON.parse(readFileSync(file, "utf8")).status)) for (let n = 1; ; n++) try {
+			run("gh", "release", "delete", reel.id, "-R", repo, "--yes", "--cleanup-tag"); // no video stays public longer than needed
+			break;
+		} catch (e) {
+			if (n >= 4) throw e; // GitHub sometimes answers 500 here
+			await new Promise((r) => setTimeout(r, 5000 * n));
+		}
 	} catch (e) {
 		console.log(`${reel.id}: the video is still in the releases - ${e.message}`);
 	}
