@@ -4,5 +4,9 @@
   "caption": "The judge had it, and three men went free.\n\nFull story in our latest reel: The Town Hiccup\n\n#meme #robloxmeme #inmytown #funny #court #animation",
   "firstComment": "What would you do if the judge started hiccuping?",
   "postAt": "2026-12-17T15:14:44.000Z",
-  "status": "queued"
+  "status": "queued",
+  "tries": 1,
+  "retryAt": "2026-12-17T16:00:28.918Z",
+  "error": "Cannot access 'file' before initialization",
+  "at": "2026-12-17T15:50:28.918Z"
 }
