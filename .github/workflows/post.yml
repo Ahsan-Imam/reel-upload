@@ -1,7 +1,6 @@
 name: Post reels
+# Started every 15 minutes by the Vercel project reel-trigger (production/cloud/reel-trigger). GitHub's own schedule never ran.
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
