@@ -1,7 +1,1 @@
-{
-  "id": "zz-test",
-  "caption": "test",
-  "postAt": "2026-01-01T00:00:00Z",
-  "status": "posting",
-  "at": "2026-12-17T12:39:26.418Z"
-}
+{"id":"zz-test","caption":"test","postAt":"2026-01-01T00:00:00Z","status":"queued"}
