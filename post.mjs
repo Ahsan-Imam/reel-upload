@@ -15,12 +15,18 @@ async function graph(where, body) {
 	if (!r.ok || j.error) throw new Error(hide(`Instagram: ${j.error?.message || r.status}`));
 	return j;
 }
-function save(file, reel) {
+async function save(file, reel) {
 	writeFileSync(file, JSON.stringify({ ...reel, at: new Date().toISOString() }, null, 2) + "\n");
 	run("git", "add", file);
 	run("git", "commit", "-m", `${reel.id}: ${reel.status}`);
-	run("git", "pull", "--rebase", "-q");
-	run("git", "push", "-q");
+	for (let n = 1; ; n++) try {
+		run("git", "pull", "--rebase", "-q");
+		run("git", "push", "-q");
+		return;
+	} catch (e) {
+		if (n >= 6) throw e; // GitHub sometimes refuses a push right after the last one
+		await new Promise((r) => setTimeout(r, 3000 * n));
+	}
 }
 
 const files = existsSync("queue") ? readdirSync("queue").filter((f) => f.endsWith(".json")).sort() : [];
@@ -32,7 +38,7 @@ for (const name of files) {
 	if (reel.status !== "queued" || new Date(reel.postAt) > Date.now() || new Date(reel.retryAt) > Date.now()) continue;
 	let publishing = false;
 	try {
-		save(file, { ...reel, status: "posting", error: undefined });
+		await save(file, { ...reel, status: "posting", error: undefined });
 		const link = await fetch(`https://github.com/${repo}/releases/download/${reel.id}/${reel.id}.mp4`, { method: "HEAD", signal: AbortSignal.timeout(60_000) });
 		if (!link.ok) throw new Error(`The video link does not open (${link.status}).`);
 		const { id: box } = await graph(`${ig}/media`, { media_type: "REELS", video_url: link.url, caption: reel.caption, is_ai_generated: true });
@@ -43,19 +49,19 @@ for (const name of files) {
 			await new Promise((r) => setTimeout(r, 5000));
 		}
 		publishing = true;
-		save(file, { ...reel, status: "publishing" });
+		await save(file, { ...reel, status: "publishing" });
 		const { id: mediaId } = await graph(`${ig}/media_publish`, { creation_id: box });
 		const done = { ...reel, status: "posted", mediaId, postedAt: new Date().toISOString(), error: undefined };
-		save(file, done); // up: say so before anything else can fail
+		await save(file, done); // up: say so before anything else can fail
 		const { permalink } = await graph(`${mediaId}?fields=permalink`).catch(() => ({}));
 		if (permalink) done.permalink = permalink;
 		if (reel.firstComment) await graph(`${mediaId}/comments`, { message: reel.firstComment }).then(() => (done.commented = true), (e) => (done.commentError = e.message));
-		save(file, done);
+		await save(file, done);
 		console.log(`${reel.id}: posted ${permalink || mediaId}`);
 	} catch (e) {
 		const tries = (reel.tries || 0) + 1;
 		const error = hide(e.message);
-		save(file, publishing ? { ...reel, status: "unsure", error } : { ...reel, status: tries >= TRIES ? "failed" : "queued", tries, retryAt: new Date(Date.now() + tries * 10 * MINUTE).toISOString(), error });
+		await save(file, publishing ? { ...reel, status: "unsure", error } : { ...reel, status: tries >= TRIES ? "failed" : "queued", tries, retryAt: new Date(Date.now() + tries * 10 * MINUTE).toISOString(), error });
 		console.log(`${reel.id}: ${publishing ? "unsure" : "not posted"} - ${error}`);
 	}
 	try {
