@@ -29,20 +29,23 @@ async function save(file, reel) {
 	}
 }
 
-const files = existsSync("queue") ? readdirSync("queue").filter((f) => f.endsWith(".json")).sort() : [];
-for (const name of files) {
-	const file = `queue/${name}`;
+// queue/: reels from the Mac. memes/: the meme channel (production/memes/memes.mjs), posted to its own account unless
+// disallowed on Telegram (reel-trigger api/telegram.js) before postAt.
+const files = ["queue", "memes"].flatMap((dir) => existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => `${dir}/${f}`) : []);
+for (const file of files) {
 	if (!existsSync(file)) continue; // taken back by the Mac since the last pull
 	let reel = JSON.parse(readFileSync(file, "utf8"));
 	if (reel.status === "posting" && Date.now() - new Date(reel.at) > 30 * MINUTE) reel = { ...reel, status: "queued" }; // a run that died before Instagram heard of it
 	if (reel.status !== "queued" || new Date(reel.postAt) > Date.now() || new Date(reel.retryAt) > Date.now()) continue;
 	let publishing = false;
 	try {
+		const account = reel.account === "memes" ? process.env.MEME_INSTAGRAM_ACCOUNT_ID : ig; // never falls back to the reels account
+		if (!account) throw new Error("No MEME_INSTAGRAM_ACCOUNT_ID secret: not posted.");
 		await save(file, { ...reel, status: "posting", error: undefined });
 		const asset = reel.file || `${reel.id}.mp4`; // a .jpg is posted as a photo, not a reel
 		const link = await fetch(`https://github.com/${repo}/releases/download/${reel.id}/${asset}`, { method: "HEAD", signal: AbortSignal.timeout(60_000) });
 		if (!link.ok) throw new Error(`The video link does not open (${link.status}).`);
-		const { id: box } = await graph(`${ig}/media`, asset.endsWith(".jpg") ? { image_url: link.url, caption: reel.caption } : { media_type: "REELS", video_url: link.url, caption: reel.caption, is_ai_generated: true });
+		const { id: box } = await graph(`${account}/media`, asset.endsWith(".jpg") ? { image_url: link.url, caption: reel.caption } : { media_type: "REELS", video_url: link.url, caption: reel.caption, is_ai_generated: true });
 		for (let n = 0; ; n++) {
 			const { status_code: state } = await graph(`${box}?fields=status_code`);
 			if (state === "FINISHED") break;
@@ -51,7 +54,7 @@ for (const name of files) {
 		}
 		publishing = true;
 		await save(file, { ...reel, status: "publishing" });
-		const { id: mediaId } = await graph(`${ig}/media_publish`, { creation_id: box });
+		const { id: mediaId } = await graph(`${account}/media_publish`, { creation_id: box });
 		const done = { ...reel, status: "posted", mediaId, postedAt: new Date().toISOString(), error: undefined };
 		await save(file, done); // up: say so before anything else can fail
 		const { permalink } = await graph(`${mediaId}?fields=permalink`).catch(() => ({}));
