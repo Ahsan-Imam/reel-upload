@@ -42,10 +42,19 @@ for (const file of files) {
 		const account = reel.account === "memes" ? process.env.MEME_INSTAGRAM_ACCOUNT_ID : ig; // never falls back to the reels account
 		if (!account) throw new Error("No MEME_INSTAGRAM_ACCOUNT_ID secret: not posted.");
 		await save(file, { ...reel, status: "posting", error: undefined });
-		const asset = reel.file || `${reel.id}.mp4`; // a .jpg is posted as a photo, not a reel
-		const link = await fetch(`https://github.com/${repo}/releases/download/${reel.id}/${asset}`, { method: "HEAD", signal: AbortSignal.timeout(60_000) });
-		if (!link.ok) throw new Error(`The video link does not open (${link.status}).`);
-		const { id: box } = await graph(`${account}/media`, asset.endsWith(".jpg") ? { image_url: link.url, caption: reel.caption } : { media_type: "REELS", video_url: link.url, caption: reel.caption, is_ai_generated: true });
+		const assets = reel.files || [reel.file || `${reel.id}.mp4`]; // a .jpg is posted as a photo, several files as a carousel
+		const links = [];
+		for (const asset of assets) {
+			const link = await fetch(`https://github.com/${repo}/releases/download/${reel.id}/${asset}`, { method: "HEAD", signal: AbortSignal.timeout(60_000) });
+			if (!link.ok) throw new Error(`The link to ${asset} does not open (${link.status}).`);
+			links.push(link.url);
+		}
+		let box;
+		if (assets.length > 1) {
+			const children = [];
+			for (const url of links) children.push((await graph(`${account}/media`, { image_url: url, is_carousel_item: true })).id);
+			box = (await graph(`${account}/media`, { media_type: "CAROUSEL", children, caption: reel.caption })).id;
+		} else box = (await graph(`${account}/media`, assets[0].endsWith(".jpg") ? { image_url: links[0], caption: reel.caption } : { media_type: "REELS", video_url: links[0], caption: reel.caption, is_ai_generated: true })).id;
 		for (let n = 0; ; n++) {
 			const { status_code: state } = await graph(`${box}?fields=status_code`);
 			if (state === "FINISHED") break;
