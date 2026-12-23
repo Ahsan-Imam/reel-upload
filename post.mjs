@@ -54,7 +54,7 @@ for (const file of files) {
 			const children = [];
 			for (const url of links) children.push((await graph(`${account}/media`, { image_url: url, is_carousel_item: true })).id);
 			box = (await graph(`${account}/media`, { media_type: "CAROUSEL", children, caption: reel.caption })).id;
-		} else box = (await graph(`${account}/media`, assets[0].endsWith(".jpg") ? { image_url: links[0], caption: reel.caption } : { media_type: "REELS", video_url: links[0], caption: reel.caption, is_ai_generated: true })).id;
+		} else box = (await graph(`${account}/media`, assets[0].endsWith(".jpg") ? { image_url: links[0], caption: reel.caption } : { media_type: "REELS", video_url: links[0], caption: reel.caption })).id;
 		for (let n = 0; ; n++) {
 			const { status_code: state } = await graph(`${box}?fields=status_code`);
 			if (state === "FINISHED") break;
