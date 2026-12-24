@@ -49,12 +49,14 @@ for (const file of files) {
 			if (!link.ok) throw new Error(`The link to ${asset} does not open (${link.status}).`);
 			links.push(link.url);
 		}
+		// The reel's cover, on the first try only: a cover that fails must never hold the reel back.
+		const cover = reel.cover && !reel.tries && await fetch(`https://github.com/${repo}/releases/download/${reel.id}/${reel.cover}`, { method: "HEAD", signal: AbortSignal.timeout(60_000) }).catch(() => null);
 		let box;
 		if (assets.length > 1) {
 			const children = [];
 			for (const url of links) children.push((await graph(`${account}/media`, { image_url: url, is_carousel_item: true })).id);
 			box = (await graph(`${account}/media`, { media_type: "CAROUSEL", children, caption: reel.caption })).id;
-		} else box = (await graph(`${account}/media`, assets[0].endsWith(".jpg") ? { image_url: links[0], caption: reel.caption } : { media_type: "REELS", video_url: links[0], caption: reel.caption })).id;
+		} else box = (await graph(`${account}/media`, assets[0].endsWith(".jpg") ? { image_url: links[0], caption: reel.caption } : { media_type: "REELS", video_url: links[0], cover_url: cover?.ok ? cover.url : undefined, caption: reel.caption })).id;
 		for (let n = 0; ; n++) {
 			const { status_code: state } = await graph(`${box}?fields=status_code`);
 			if (state === "FINISHED") break;
