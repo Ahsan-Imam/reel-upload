@@ -1,1 +1,1 @@
-https://depends-nut-overhead-carries.trycloudflare.com
+https://api.trycloudflare.com
