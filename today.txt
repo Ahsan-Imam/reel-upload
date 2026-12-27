@@ -1,1 +1,1 @@
-https://gadgets-anne-airfare-rational.trycloudflare.com
+https://api.trycloudflare.com
