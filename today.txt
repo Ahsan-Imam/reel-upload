@@ -1,1 +1,1 @@
-https://dosage-huntington-dip-properly.trycloudflare.com
+https://api.trycloudflare.com
