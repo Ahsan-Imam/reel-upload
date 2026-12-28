@@ -1,1 +1,1 @@
-https://api.trycloudflare.com
+https://stewart-clicks-adjust-latex.trycloudflare.com
