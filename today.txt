@@ -1,1 +1,1 @@
-https://pike-day-displays-conclusions.trycloudflare.com
+https://api.trycloudflare.com
