@@ -1,1 +1,1 @@
-https://background-extent-wide-mate.trycloudflare.com
+https://api.trycloudflare.com
