@@ -1,1 +1,1 @@
-https://fabric-tube-cgi-collectibles.trycloudflare.com
+https://api.trycloudflare.com
