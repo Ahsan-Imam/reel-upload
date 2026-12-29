@@ -1,1 +1,1 @@
-https://shoot-index-supervisor-bikini.trycloudflare.com
+https://api.trycloudflare.com
