@@ -1,1 +1,1 @@
-https://unless-lee-beauty-mailman.trycloudflare.com
+https://api.trycloudflare.com
