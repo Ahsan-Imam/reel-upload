@@ -1,1 +1,1 @@
-https://api.trycloudflare.com
+https://oliver-beans-warned-mario.trycloudflare.com
