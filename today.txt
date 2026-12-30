@@ -1,1 +1,1 @@
-https://nathan-silly-remarkable-positioning.trycloudflare.com
+https://api.trycloudflare.com
