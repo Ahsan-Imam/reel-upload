@@ -1,1 +1,1 @@
-https://seniors-changed-results-resistant.trycloudflare.com
+https://api.trycloudflare.com
