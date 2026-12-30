@@ -1,1 +1,1 @@
-https://postcards-succeed-endif-bidder.trycloudflare.com
+https://api.trycloudflare.com
