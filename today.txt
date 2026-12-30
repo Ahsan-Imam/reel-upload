@@ -1,1 +1,1 @@
-https://api.trycloudflare.com
+https://relief-telecom-implied-flags.trycloudflare.com
