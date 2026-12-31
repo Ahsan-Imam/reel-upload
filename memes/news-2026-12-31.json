@@ -8,6 +8,7 @@
   "topic": "@khaufkhana1 news reel",
   "postAt": "2026-12-31T10:54:51.357Z",
   "slot": "2026-12-31T13:00:00+05:30",
-  "status": "queued",
-  "allowedAt": "2026-12-31T10:54:51.357Z"
+  "status": "posting",
+  "allowedAt": "2026-12-31T10:54:51.357Z",
+  "at": "2026-12-31T10:55:01.689Z"
 }
