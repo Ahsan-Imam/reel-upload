@@ -1,1 +1,1 @@
-https://accommodate-tue-celtic-sox.trycloudflare.com
+https://api.trycloudflare.com
