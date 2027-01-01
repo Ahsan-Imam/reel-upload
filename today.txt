@@ -1,1 +1,1 @@
-https://cms-sail-lay-wallpapers.trycloudflare.com
+https://api.trycloudflare.com
